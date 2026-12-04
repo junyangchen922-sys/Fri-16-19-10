@@ -1,5 +1,7 @@
 # Second Story — Second-hand Trading Platform
 
+> **Portfolio copy:** This is a snapshot of a team University of Sydney course project, taken from the original `a3-deployment` branch. The original Git history is not included in this ZIP-based copy; its single import commit and GitHub contributor count do not represent the team's contributions.
+
 A full-stack second-hand marketplace MVP. The backend is a Django REST Framework API on PostgreSQL with session-cookie authentication; the frontend is a React + TypeScript single-page app built with Vite. Both sides ship automated unit and regression suites.
 
 Setup and API reference (English): [README_CN.md](README_CN.md)
