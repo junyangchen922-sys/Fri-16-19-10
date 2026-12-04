@@ -1,0 +1,84 @@
+upstream secondstory_django {
+    server unix:/run/secondstory-1/uwsgi.sock max_fails=2 fail_timeout=10s;
+    server unix:/run/secondstory-2/uwsgi.sock max_fails=2 fail_timeout=10s;
+}
+
+# Log upstream identity and latency, never query strings or cookies.
+log_format secondstory '$remote_addr [$time_local] $request_method $uri '
+                       '$status $body_bytes_sent rt=$request_time '
+                       'upstream=$upstream_addr urt=$upstream_response_time';
+
+server {
+    listen 80 default_server;
+    server_name _;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/lib/secondstory/acme;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+    location / { return 308 https://__HOST__$request_uri; }
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name __HOST__;
+    ssl_certificate /etc/letsencrypt/live/secondstory/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/secondstory/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SecondStoryTLS:10m;
+    ssl_session_timeout 1d;
+    server_tokens off;
+    if ($host != __HOST__) { return 444; }
+
+    access_log /var/log/nginx/secondstory.access.log secondstory;
+    error_log /var/log/nginx/secondstory.error.log warn;
+    client_max_body_size 6m;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy same-origin always;
+    add_header Strict-Transport-Security "max-age=300" always;
+
+    root /srv/secondstory/current/frontend/dist;
+    index index.html;
+
+    location ~ /\. { deny all; }
+    location ~* \.(?:py|pyc|ini|sqlite3|pem|key|env|sql|map)$ { return 404; }
+    location ^~ /api/ {
+        include uwsgi_params;
+        uwsgi_param HTTPS on;
+        uwsgi_param HTTP_HOST $host;
+        # REMOTE_ADDR in Ubuntu's uwsgi_params comes from $remote_addr, not XFF.
+        uwsgi_pass secondstory_django;
+        uwsgi_read_timeout 50s;
+        # Never replay non-idempotent POST requests to another worker.
+        uwsgi_next_upstream error timeout invalid_header;
+    }
+    # The custom React /management UI remains available. Privileged developer
+    # maintenance uses the migration CLI, not a publicly exposed Django admin.
+    location = /admin { return 404; }
+    location ^~ /admin/ { return 404; }
+    location ^~ /backend/ { return 404; }
+    location ^~ /src/ { return 404; }
+    location ^~ /deploy/ { return 404; }
+    location /static/ {
+        alias /var/lib/secondstory/static/;
+        autoindex off;
+    }
+    location /media/ {
+        alias /var/lib/secondstory/media/;
+        autoindex off;
+        limit_except GET HEAD { deny all; }
+    }
+    location /assets/ {
+        try_files $uri =404;
+        expires 7d;
+    }
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options DENY always;
+        add_header Referrer-Policy same-origin always;
+        add_header Strict-Transport-Security "max-age=300" always;
+    }
+}

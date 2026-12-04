@@ -1,0 +1,64 @@
+# Operating system files
+.DS_Store
+._*
+Thumbs.db
+
+# Editor and IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python caches, tooling, and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+venv/
+ENV/
+
+# JavaScript dependencies and build output
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+coverage/
+
+# Local databases and runtime files
+*.sqlite3
+*.log
+
+# Generated backend assets
+backend/staticfiles/
+backend/media/
+
+# Local presentation/report build artifacts
+.ppt_build/
+
+# Repository-root scratch docs folder; published docs live in backend/docs and frontend/docs
+/docs/
+
+# Internal verification notes, kept locally and out of the repository
+backend/docs/VERIFICATION_REPORT.md
+backend/docs/VERIFICATION_REPORT_CN.md
+
+# Internal issue report, kept locally and out of the repository
+backend/docs/ISSUE_REPORT.md
+backend/docs/ISSUE_REPORT_CN.md
+
+# Cloud credentials and private deployment material
+.aws/
+*.pem
+*.key
+*.dump

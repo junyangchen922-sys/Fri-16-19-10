@@ -1,0 +1,3 @@
+# Linux deployment: install a C compiler and Python development headers first.
+-r requirements.txt
+uWSGI==2.0.31; sys_platform == "linux"

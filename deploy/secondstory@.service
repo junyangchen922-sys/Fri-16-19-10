@@ -1,0 +1,34 @@
+[Unit]
+Description=Second Story Django uWSGI instance %i
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=secondstory
+Group=www-data
+WorkingDirectory=/srv/secondstory/current/backend
+EnvironmentFile=/etc/secondstory/runtime.env
+Environment=INSTANCE=%i
+RuntimeDirectory=secondstory-%i
+RuntimeDirectoryMode=0750
+UMask=0027
+ExecStart=/srv/secondstory/venv/bin/uwsgi --ini /srv/secondstory/current/deploy/uwsgi.ini
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=50
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/secondstory/media /run/secondstory-%i
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

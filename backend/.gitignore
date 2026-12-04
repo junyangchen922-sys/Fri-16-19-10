@@ -1,0 +1,23 @@
+# Local backend configuration
+.env
+.env.*
+!.env.example
+
+# Python caches and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local virtual environments
+.venv/
+venv/
+
+# Runtime and generated assets
+*.log
+staticfiles/
+media/
+*.sqlite3

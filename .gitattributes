@@ -1,0 +1,2 @@
+# Production scripts and configuration must retain Unix line endings.
+/deploy/** text eol=lf

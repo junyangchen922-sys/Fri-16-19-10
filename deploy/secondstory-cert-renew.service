@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew Second Story HTTPS certificate
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/secondstory-certbot/bin/certbot renew --quiet --cert-name secondstory
